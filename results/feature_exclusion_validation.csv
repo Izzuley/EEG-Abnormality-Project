@@ -1,0 +1,23 @@
+stage,feature_count,excluded_feature_present,expected_absent,validation_passed
+raw source dataframe (audit only),50,True,False,True
+candidate feature list,39,False,True,True
+X,39,False,True,True
+X_train_raw,39,False,True,True
+X_test_raw,39,False,True,True
+X_train_clean,42,False,True,True
+X_test_clean,42,False,True,True
+linear model matrix,94,False,True,True
+tree model matrix,94,False,True,True
+CatBoost model matrix,42,False,True,True
+BorutaSHAP input,42,False,True,True
+BorutaSHAP accepted,3,False,True,True
+BorutaSHAP tentative,3,False,True,True
+BorutaSHAP rejected,36,False,True,True
+all model selector results,62,False,True,True
+final CatBoost feature set,3,False,True,True
+Standard SHAP feature set,3,False,True,True
+Conditional SHAP feature set,3,False,True,True
+EBM source feature set,4,False,True,True
+DML candidate set,3,False,True,True
+Sodium main-model base features,3,False,True,True
+Sodium sensitivity-model features,4,False,True,True

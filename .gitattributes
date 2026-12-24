@@ -1,0 +1,5 @@
+# Preserve research artifact bytes across Windows/Linux Git checkouts so the
+# release manifest's SHA-256 hashes remain reproducible.
+*.ipynb -text
+results/**/*.csv -text
+results/sensitivity/sodium/sodium_conclusion.md -text

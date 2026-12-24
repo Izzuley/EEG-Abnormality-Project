@@ -1,16 +1,20 @@
-numpy
-pandas
-matplotlib
-seaborn
-scikit-learn
-openpyxl
+# Direct Python dependencies smoke-tested with CPython 3.11.15 on Ubuntu/WSL.
+# R 4.5.2 and shapr 1.0.8 are configured separately; see REPRODUCIBILITY.md.
+numpy==2.4.6
+pandas==3.1.2
+matplotlib==3.11.2
+seaborn==0.13.2
+scikit-learn==1.9.1
+scipy==1.17.1
+openpyxl==3.1.5
 catboost==1.2.10
-shap
-BorutaShap
-Boruta
-interpret
-statsmodels
+shap==0.51.0
+BorutaShap==1.0.17
+Boruta==0.4.3
+interpret==0.7.8
+statsmodels==0.15.0
 pyshapr==0.5.1
-rpy2
-jupyter
-nbformat
+rpy2==3.6.9
+IPython==9.19.1
+jupyter==1.1.1
+nbformat==5.11.1

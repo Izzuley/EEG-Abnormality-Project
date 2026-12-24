@@ -1,287 +1,83 @@
-# EEG Abnormality Prediction in Elderly Patients
+# GEMEX
 
-An end-to-end, explainable machine-learning project for predicting whether an elderly patient's EEG finding is normal or abnormal using routinely collected demographic, clinical, seizure, comorbidity, and laboratory variables.
+**Geriatric Abnormal EEG Predictors Using Multi-Stage Explainable Machine Learning**
 
-The project demonstrates how a small, imbalanced clinical dataset can be handled with leakage-aware preprocessing, model-specific feature selection, stratified validation, threshold tuning, and a multi-method explainability framework. It is a research workflow, not a deployed diagnostic system.
+A healthcare AI research case study for identifying predictors of abnormal EEG findings in older adults from routinely collected clinical data.
+
+**SIREC 2026:** Overall Champion · Gold Medal · Best Paper Award — achieved by UKM's Export Bangi research team.
+
+[Research notebook](Project%20Files/EEGAbnormality_Project.ipynb) · [Results and provenance](results/README.md) · [Reproduction guide](REPRODUCIBILITY.md) · [UKM award announcement](figures/recognition/sirec-2026-ukm-announcement.webp)
 
 ## Project at a glance
 
-| Item | Description |
+| | |
 |---|---|
-| Clinical setting | Elderly patients who underwent EEG at Hospital Canselor Tuanku Muhriz (HCTM) |
-| Dataset | 288 retrospective patient records with 50 raw columns |
-| Target | `EEG_ABNORMAL`: normal EEG = 0, any abnormal EEG finding = 1 |
-| Class distribution | 211 abnormal cases (73.3%) and 77 normal cases (26.7%) |
-| Modelling task | Imbalanced binary classification using tabular clinical data |
-| Compared models | Logistic Regression, Linear SVM, Random Forest, and CatBoost |
-| Final model | CatBoost with four BorutaSHAP-accepted predictors |
-| Validation | Stratified train/test split, five-fold stratified cross-validation, and independent held-out evaluation |
-| Explainability | Standard SHAP, Conditional SHAP, EBM, and exploratory DML |
-| Status | Completed research analysis; external validation is still required |
+| Clinical problem | Predicting normal versus abnormal EEG findings using tabular clinical variables in older patients |
+| Research design | Retrospective, single-centre cohort at Hospital Canselor Tuanku Muhriz (HCTM); 288 records |
+| Deliverable | Reproducible model development and multi-stage explanation workflow for research evaluation |
+| Approved baseline | GEMEX V2 (SIREC research version) |
+| Final model | CatBoost using albumin, seizures and blood urea |
+| Technology | Python, scikit-learn, CatBoost, SHAP, R shapr, InterpretML, statsmodels |
 
-This project predicts an EEG result from clinical variables. It does not classify raw EEG waveforms or replace neurological interpretation.
+## Approach
 
-## Objective
+1. **Clinical data preparation:** leakage-aware exclusions, mixed-type preprocessing and a stratified train/held-out test split.
+2. **Model development:** comparison of Logistic Regression, Linear SVM, Random Forest and CatBoost, with model-specific feature selection and a training-derived decision threshold.
+3. **Clinical refinement:** exclusion of generalised seizure from the V2 feature space because of redundancy with seizures, followed by BorutaSHAP selection of three predictors.
+4. **Explainability and triangulation:** investigation of feature contributions, feature dependence, nonlinear patterns and adjusted associations, supported by literature and clinical expert interpretation.
 
-The primary objective was to build a compact model that could:
+The independent held-out data was reserved for final evaluation. The [feature exclusion checks](results/feature_exclusion_validation.csv) and [feature selection summaries](results/feature_selection_summary.csv) document the approved V2 workflow.
 
-- detect abnormal EEG findings with strong sensitivity;
-- identify a small and clinically discussable predictor set;
-- avoid variables likely to leak information from diagnosis or the subsequent hospital course;
-- test whether model explanations remain stable when feature dependence is considered;
-- separate predictive importance from exploratory adjusted association;
-- document uncertain variables through sensitivity analysis rather than silently including them in the main model.
+## Multi-stage explainable AI
 
-## Analytical workflow
+<p align="center">
+  <img src="figures/workflow/gemex-xai-framework.webp" width="620" alt="GEMEX XAI workflow: BorutaSHAP and standard SHAP followed by conditional SHAP and DML for predictor triangulation, EBM for feature patterns, then literature and clinical expert review." />
+</p>
 
-### 1. Leakage-aware data preparation
+*GEMEX framework from the approved research portfolio. DML is interpreted as exploratory adjusted-association evidence. Expert validation refers to clinical interpretation and review.*
 
-The data was split before fitting preprocessing, feature selection, model tuning, or threshold selection. The held-out test set was reserved for final evaluation.
-
-The workflow includes:
-
-- training-derived numerical imputation;
-- explicit handling of unknown or not-documented clinical categories;
-- clinically cautious treatment of outliers rather than automatic deletion;
-- train-derived capping and transformations where required;
-- model-specific encoding and scaling;
-- exclusion of clear target, diagnostic-pathway, and post-outcome variables from the main model.
-
-Length of hospitalisation was excluded from the main model because it is generally known after the relevant prediction point. It was assessed separately as a leakage sensitivity analysis.
-
-### 2. Class-imbalance controls
-
-The abnormal EEG class represented 73.3% of the cohort. Three complementary controls were used:
-
-- a stratified train/test split;
-- five-fold stratified cross-validation during model benchmarking and tuning;
-- balanced class weights for Logistic Regression, Linear SVM, Random Forest, and CatBoost.
-
-The final decision threshold was also selected from training out-of-fold predictions. The held-out test set was not used to choose the threshold.
-
-### 3. Model-specific feature selection
-
-Each model used a feature-selection method suited to its modelling family.
-
-| Model | Feature-selection method | Selected terms/features |
-|---|---|---:|
-| Logistic Regression | L1-regularised Logistic Regression CV | 51 |
-| Linear SVM | RFECV with a linear SVM | 69 |
-| Random Forest | Boruta | 3 |
-| CatBoost | BorutaSHAP with CatBoost | 4 accepted, 1 tentative |
-
-The selected CatBoost predictors were:
-
-1. `ALBUMIN`
-2. `SEIZURES`
-3. `BLOOD UREA`
-4. `GENERALISED SEIZURE`
-
-`SODIUM` was marked tentative by BorutaSHAP. It was therefore excluded from the main model and evaluated in a separate sensitivity analysis.
-
-### 4. Model benchmarking
-
-Training-set out-of-fold results from five-fold stratified cross-validation were:
-
-| Model | F1 | Recall | Specificity | Balanced accuracy | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Linear SVM | 0.862 | 0.976 | 0.197 | 0.587 | 0.757 |
-| Random Forest | 0.840 | 0.899 | 0.328 | 0.614 | 0.712 |
-| CatBoost | 0.826 | 0.799 | 0.623 | 0.711 | 0.784 |
-| Logistic Regression | 0.822 | 0.781 | 0.672 | 0.727 | 0.775 |
-
-Linear SVM achieved the highest cross-validated F1 and recall, but at the cost of very low specificity. CatBoost was retained for the final research model because it produced a compact all-relevant feature set, maintained a more balanced error profile, supported native mixed-data modelling, and aligned with the project's interpretability objective.
-
-## Final CatBoost model
-
-The final CatBoost configuration was selected using training out-of-fold predictions:
-
-| Parameter | Value |
-|---|---:|
-| Depth | 3 |
-| Iterations | 250 |
-| Learning rate | 0.03 |
-| L2 leaf regularisation | 3 |
-| Decision threshold | 0.29 |
-
-### Held-out test performance
-
-| Metric | Result |
-|---|---:|
-| F1 | 0.854 |
-| Recall / sensitivity | 0.905 |
-| Precision | 0.809 |
-| Specificity | 0.438 |
-| Balanced accuracy | 0.671 |
-| Accuracy | 0.776 |
-| ROC-AUC | 0.810 |
-
-Held-out confusion matrix:
-
-- true negatives: 7;
-- false positives: 9;
-- false negatives: 4;
-- true positives: 38.
-
-The model detected most abnormal EEG cases, but its modest specificity means that it generated a meaningful number of false-positive abnormal predictions. This trade-off must be considered before any prospective or clinical evaluation.
-
-## Explainable AI framework
-
-The final model was examined using multiple complementary methods. Each method answers a different question; agreement is treated as robustness or triangulation, not proof of causality.
-
-### Standard SHAP
-
-Standard SHAP explained the frozen CatBoost model on the 58 held-out observations.
-
-| Rank | Feature | Mean absolute SHAP |
-|---:|---|---:|
-| 1 | Albumin | 0.879 |
-| 2 | Seizures | 0.568 |
-| 3 | Blood Urea | 0.429 |
-| 4 | Generalised Seizure | 0.357 |
-
-The analysis includes global importance, beeswarm, dependence, and predefined non-identifying local waterfall outputs.
-
-### Conditional SHAP
-
-Dependence-aware Conditional SHAP was implemented through:
-
-```text
-Python pyshapr -> R shapr -> conditional inference trees (CTREE)
-```
-
-The method explained the same model, observations, features, order, and raw-margin output scale as Standard SHAP. Conditional distributions and categorical levels were learned from training data only.
-
-| Rank | Feature | Mean absolute Conditional SHAP |
-|---:|---|---:|
-| 1 | Albumin | 0.807 |
-| 2 | Blood Urea | 0.550 |
-| 3 | Seizures | 0.521 |
-| 4 | Generalised Seizure | 0.497 |
-
-Validation results:
-
-- maximum additivity residual: `2.61e-08`;
-- Spearman rank correlation with Standard SHAP: 0.80;
-- Kendall rank correlation: 0.667;
-- top-three feature overlap: 100%.
-
-The main explanation hierarchy was therefore stable. Albumin remained first, Blood Urea and Seizures exchanged second and third place, and Generalised Seizure remained fourth.
-
-### Explainable Boosting Machine
-
-An Explainable Boosting Machine was fitted as a separate transparent additive model for feature-shape triangulation. Its held-out sanity evaluation achieved:
-
-- ROC-AUC: 0.804;
-- balanced accuracy: 0.751.
-
-The EBM and Standard SHAP analyses agreed on the risk direction for Albumin and Blood Urea. Their exploratory sustained-transition locations were:
-
-| Feature | EBM transition | Standard SHAP transition | Direction |
-|---|---:|---:|---|
-| Albumin | 31.5 | 31.5 | Lower values associated with higher predicted abnormality |
-| Blood Urea | approximately 11-12 | approximately 18-19 | Higher values associated with higher predicted abnormality |
-
-These values describe model behaviour. They are not validated clinical cut-offs.
-
-### Exploratory Double Machine Learning
-
-Cross-fitted residualisation DML was used on the training data as an exploratory adjusted-association analysis.
-
-After false-discovery-rate correction:
-
-- lower Albumin retained an adjusted association with abnormal EEG;
-- Seizures retained a positive adjusted association;
-- Blood Urea retained a smaller positive adjusted association;
-- Generalised Seizure remained uncertain when adjusted separately.
-
-Generalised Seizure is nested within the broader Seizures variable, which limits independent overlap. The DML analysis adjusts only for observed variables and does not establish causality.
-
-## Sensitivity analyses
-
-### Sodium
-
-BorutaSHAP classified Sodium as tentative rather than accepted. A separate CatBoost sensitivity model was fitted using the four accepted features plus Sodium.
-
-| Model | F1 | Recall | Specificity | Balanced accuracy | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Main CatBoost | 0.854 | 0.905 | 0.438 | 0.671 | 0.810 |
-| Main features + Sodium | 0.872 | 0.976 | 0.313 | 0.644 | 0.768 |
-
-Adding Sodium increased recall and F1 but reduced specificity, balanced accuracy, and ROC-AUC. Sodium therefore remains an exploratory predictor rather than part of the main model.
-
-### Length of hospitalisation
-
-Length of hospitalisation was evaluated only in a separate sensitivity notebook because it can act as a post-admission illness-course variable and introduce target leakage.
-
-| Model | F1 | Recall | Specificity | Balanced accuracy | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Main CatBoost | 0.854 | 0.905 | 0.438 | 0.671 | 0.810 |
-| Hospitalisation sensitivity model | 0.854 | 0.976 | 0.188 | 0.582 | 0.790 |
-
-The sensitivity model detected more abnormal cases but produced substantially more false positives and weaker class-balanced discrimination. Length of hospitalisation remains excluded from the main model.
-
-## Deliverables
-
-- [Main project notebook](Project%20Files/EEGAbnormality_Project.ipynb)
-- [Length of hospitalisation sensitivity notebook](Project%20Files/EEGAbnormality_LengthOfHospitalisation_Sensitivity.ipynb)
-- Curated aggregate result tables under `results/`
-- Paper-ready global, comparison, EBM, uncertainty, and SHAP dependence figures under `figures/`
-
-The EDA notebook is not required for the client-facing or paper-oriented release.
-
-## Technology stack
-
-| Area | Tools |
+| Method | Contribution |
 |---|---|
-| Data processing | Python, pandas, NumPy |
-| Machine learning | scikit-learn, CatBoost |
-| Feature selection | L1 regularisation, RFECV, Boruta, BorutaSHAP |
-| Standard explanation | SHAP |
-| Conditional explanation | pyshapr, rpy2, R shapr, CTREE |
-| Interpretable modelling | InterpretML Explainable Boosting Machine |
-| Adjusted-association analysis | statsmodels and cross-fitted residualisation DML |
-| Reporting | Jupyter, Matplotlib, CSV outputs, and PDF reporting |
+| BorutaSHAP | Selects relevant predictors for CatBoost |
+| Standard SHAP | Quantifies model-level and feature-level contributions |
+| Conditional SHAP (Python → R shapr, CTREE) | Evaluates attribution under feature dependence |
+| Explainable Boosting Machine (EBM) | Triangulates feature patterns and exploratory transitions |
+| Double Machine Learning (DML) | Explores adjusted associations under modelling assumptions |
+| Literature triangulation | Grounds the interpretation in existing clinical research |
+| Clinical expert validation | Supports clinically informed interpretation of findings |
 
-The validated execution environment used Python 3.11 and R 4.5 with fixed random seeds.
+<img src="figures/shap_comparison/standard_vs_conditional_shap_rank_comparison.png" alt="V2 Standard and Conditional SHAP feature rank comparison for the three retained predictors." width="800" />
 
-Conditional SHAP additionally requires R `shapr` 1.0.8 and its CTREE dependencies. Python package requirements are listed in `requirements.txt`.
+*Original V2 aggregate rank comparison. Both SHAP methods ranked albumin, seizures and blood urea in the same order, so their plot markers overlap. Additional evidence is available in the [Standard SHAP](figures/standard_shap/standard_shap_global_bar.png), [Conditional SHAP](figures/conditional_shap/conditional_shap_global_bar.png), [EBM](figures/ebm/ebm_global_importance.png) and [exploratory DML](figures/dml/exploratory_dml_uncertainty.png) figures.*
 
-## Reproducibility and data access
+## Research outputs
 
-The notebooks use relative project paths and save regenerated artifacts under `outputs/`. The curated repository release stores approved aggregate tables under `results/` and figures under `figures/`. Reproduction requires an authorised local copy of the source dataset and compatible Python and R dependencies.
+The V2 analysis identifies albumin, seizures and blood urea as the final selected predictors. Sodium was evaluated separately as a tentative feature. Earlier hospitalisation sensitivity work remains available as a historical notebook because length of stay can reflect the subsequent care pathway.
 
-The medical dataset is intentionally not included in a public repository. It must not be uploaded, redistributed, or exposed through notebook outputs. A public release should contain only sanitised notebooks, aggregate results, approved figures, and documentation.
+- [Selected features and validation](results/README.md#available-aggregate-evidence)
+- [SHAP, EBM and DML evidence](results/README.md#available-aggregate-evidence)
+- [Sodium sensitivity findings](results/sensitivity/sodium/sodium_conclusion.md)
+- [Historical hospitalisation sensitivity notebook](Project%20Files/EEGAbnormality_LengthOfHospitalisation_Sensitivity.ipynb)
 
-Patient-level SHAP tables, local explanations, raw data extracts, identifiers, and small-cell clinical summaries should remain outside the public repository unless disclosure approval has been obtained.
+Detailed performance tables containing small patient counts remain in the private approved V2 research source pending disclosure clearance. The available aggregate evidence retains its original computed values, recorded in the [release manifest](results/release-manifest.csv).
 
-## Limitations
+## Recognition and contribution
 
-- The cohort is small, retrospective, and drawn from a single centre.
-- The outcome is imbalanced, with abnormal EEG findings forming the majority class.
-- Specificity remains modest despite strong sensitivity.
-- Feature selection was restricted to the training partition but was not nested separately within every benchmarking fold.
-- SHAP and EBM explain model behaviour rather than clinical causality.
-- DML cannot remove bias from unmeasured confounding or uncertain temporal ordering.
-- Seizure-related predictors require clear confirmation that they were available before the EEG result.
-- The exploratory EBM/SHAP transitions are not clinical thresholds.
-- External and prospective validation is required before considering real-world use.
+GEMEX was the research entry of UKM's **Export Bangi** team at the SCREEN International Research and Entrepreneurship Competition (SIREC) 2026, organised by Universitas Negeri Yogyakarta, Indonesia.
 
-## Capabilities demonstrated
+The [UKM Faculty of Information Science and Technology announcement](figures/recognition/sirec-2026-ukm-announcement.webp) confirms the team's first-place overall championship, Gold Medal and Best Paper Award. See the [original announcement](https://www.instagram.com/p/Dc6Ulftku8t/?img_index=2).
 
-This project demonstrates the ability to deliver:
+Muhammad Izzul Islam Faisal led the research entry and developed the multi-stage ML/XAI framework, alongside Muhammad Ezairiel Azieq Shahromnizal and Mas Arifah Mahrizan, supervised by Prof. Madya Dr. Shahnorbanun Sahran and Prof. Dr. Tan Hui Jan.
 
-- an end-to-end healthcare tabular-ML workflow;
-- leakage-aware preprocessing for mixed clinical data;
-- imbalanced-class model development and evaluation;
-- model-specific feature selection and transparent model comparison;
-- training-only hyperparameter and threshold tuning;
-- Python-to-R integration for dependence-aware explainability;
-- multiple complementary XAI and statistical triangulation methods;
-- sensitivity analyses for tentative and leakage-prone predictors;
-- reproducible research outputs suitable for technical and clinical review;
-- clear communication of model performance, uncertainty, and limitations.
+## Reproducibility and research access
 
-## Research-use statement
+- **Main study:** [Project notebook](Project%20Files/EEGAbnormality_Project.ipynb)
+- **Environment:** [Python dependencies](requirements.txt) and [reproduction guide](REPRODUCIBILITY.md)
+- **Evidence:** [Curated results](results/README.md), [artifact manifest](results/release-manifest.csv) and `figures/`
+- **Local verification:** notebook, fictional-data and publication checks described in the [reproduction guide](REPRODUCIBILITY.md)
 
-This repository documents an exploratory medical research analysis. The model is not medical advice, is not a diagnostic device, and is not ready for clinical deployment or patient-level decision support.
+Original clinical data requires authorised access. Generated patient-level explanations and unpublished research documents are kept in restricted local locations.
+
+## Research limitations
+
+The study uses retrospective, single-centre data with class imbalance and limited sample size. Model explanations, EBM transitions and exploratory DML associations support scientific interpretation. Further prospective and external validation is required to assess clinical applicability.
