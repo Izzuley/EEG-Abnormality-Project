@@ -4,9 +4,23 @@
 
 A healthcare AI research case study for identifying predictors of abnormal EEG findings in older adults from routinely collected clinical data.
 
-**SIREC 2026:** Overall Champion · Gold Medal · Best Paper Award — achieved by UKM's Export Bangi research team.
-
 [Research notebook](Project%20Files/EEGAbnormality_Project.ipynb) · [Results and provenance](results/README.md) · [Reproduction guide](REPRODUCIBILITY.md) · [UKM award announcement](figures/recognition/sirec-2026-ukm-announcement.webp)
+
+## 🏆 SIREC 2026 — Overall Champion
+
+| 🏆 Overall Champion | 🥇 Gold Medal | 📄 Best Paper Award |
+| :---: | :---: | :---: |
+| **1st Place Overall** | **Gold Medalist** | **Best Research Paper** |
+
+<p align="center">
+  <a href="https://www.instagram.com/p/Dc6Ulftku8t/?img_index=2"><img src="figures/recognition/sirec-2026-ukm-announcement.webp" width="420" alt="Official UKM announcement celebrating Export Bangi's first-place overall championship, Gold Medal and Best Paper Award at SIREC 2026." /></a>
+</p>
+
+GEMEX was the research entry of UKM's **Export Bangi** team at the SCREEN International Research and Entrepreneurship Competition (SIREC) 2026, organised by Universitas Negeri Yogyakarta, Indonesia.
+
+**Research contribution:** Muhammad Izzul Islam Faisal led the entry and developed the multi-stage ML/XAI framework, alongside Muhammad Ezairiel Azieq Shahromnizal and Mas Arifah Mahrizan, supervised by Prof. Madya Dr. Shahnorbanun Sahran and Prof. Dr. Tan Hui Jan.
+
+[Official UKM announcement](https://www.instagram.com/p/Dc6Ulftku8t/?img_index=2)
 
 ## Project at a glance
 
@@ -60,14 +74,6 @@ The V2 analysis identifies albumin, seizures and blood urea as the final selecte
 - [Historical hospitalisation sensitivity notebook](Project%20Files/EEGAbnormality_LengthOfHospitalisation_Sensitivity.ipynb)
 
 Detailed performance tables containing small patient counts remain in the private approved V2 research source pending disclosure clearance. The available aggregate evidence retains its original computed values, recorded in the [release manifest](results/release-manifest.csv).
-
-## Recognition and contribution
-
-GEMEX was the research entry of UKM's **Export Bangi** team at the SCREEN International Research and Entrepreneurship Competition (SIREC) 2026, organised by Universitas Negeri Yogyakarta, Indonesia.
-
-The [UKM Faculty of Information Science and Technology announcement](figures/recognition/sirec-2026-ukm-announcement.webp) confirms the team's first-place overall championship, Gold Medal and Best Paper Award. See the [original announcement](https://www.instagram.com/p/Dc6Ulftku8t/?img_index=2).
-
-Muhammad Izzul Islam Faisal led the research entry and developed the multi-stage ML/XAI framework, alongside Muhammad Ezairiel Azieq Shahromnizal and Mas Arifah Mahrizan, supervised by Prof. Madya Dr. Shahnorbanun Sahran and Prof. Dr. Tan Hui Jan.
 
 ## Reproducibility and research access
 
