@@ -8,11 +8,11 @@ A healthcare AI research case study for identifying predictors of abnormal EEG f
 
 ## SIREC 2026 — Achievements
 
-### 🏆 Overall Champion · 🥇 Gold Medal · 📄 Best Paper Award
-
 <p align="center">
   <a href="https://www.instagram.com/p/Dc6Ulftku8t/?img_index=2"><img src="figures/recognition/sirec-2026-ukm-announcement.webp" width="420" alt="Official UKM announcement celebrating Export Bangi's first-place overall championship, Gold Medal and Best Paper Award at SIREC 2026." /></a>
 </p>
+
+### 🏆 Overall Champion · 🥇 Gold Medal · 📄 Best Paper Award
 
 GEMEX was the research entry of UKM's **Export Bangi** team at the SCREEN International Research and Entrepreneurship Competition (SIREC) 2026, organised by Universitas Negeri Yogyakarta, Indonesia.
 
